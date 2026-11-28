@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Repairs · thomasvn</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <h1><a href="#">Repairs</a></h1>
+      <p class="muted">A journal of the repairs on my car.</p>
+      <nav id="entries"></nav>
+    </aside>
+    <main>
+      <header id="entry-head"></header>
+      <section class="viewer">
+        <div id="canvas"></div>
+        <div id="controls" class="controls"></div>
+        <div id="part-info" class="part-info"></div>
+      </section>
+      <div id="parts" class="chips"></div>
+      <article id="entry-body"></article>
+    </main>
+  </body>
+</html>

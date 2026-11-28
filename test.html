@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tests · repairs</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <pre id="out">running</pre>
+    <script type="module">
+      import { cars, entries } from './entries.js';
+
+      const results = [];
+      const check = (name, ok) => results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
+      const waitFor = (cond) =>
+        new Promise((resolve) => {
+          const start = Date.now();
+          const tick = () => (cond() || Date.now() - start > 5000 ? resolve() : setTimeout(tick, 50));
+          tick();
+        });
+
+      // A check that throws counts as a failure instead of stopping the run
+      const guard = async (name, fn) => {
+        try {
+          await fn();
+        } catch (err) {
+          check(`${name}: threw ${err.message}`, false);
+        }
+      };
+
+      // Unit: entry data and the scene contract
+      for (const e of entries) await guard(e.id, async () => {
+        const scene = await import(`./scenes/${e.scene}.js`);
+        check(`${e.id}: scene exports title, sliders, parts, build`,
+          typeof scene.title === 'string' && Array.isArray(scene.sliders) && scene.parts && typeof scene.build === 'function');
+        check(`${e.id}: car is listed`, cars.includes(e.car));
+        check(`${e.id}: replaced parts exist in the scene`, e.replaced.every((p) => p in scene.parts));
+        check(`${e.id}: priced parts are replaced parts`, Object.keys(e.price ?? {}).every((p) => e.replaced.includes(p)));
+        check(`${e.id}: no labor or shop on the public site`, !('shop' in e) && !e.cost.some(([item]) => /labor/i.test(item)));
+
+        const built = scene.build();
+        let finite = true;
+        for (const end of [1, -1]) {
+          built.update(...scene.sliders.map(() => end));
+          built.root.traverse((m) => {
+            for (const p of [m.position, m.scale]) if (![p.x, p.y, p.z].every(Number.isFinite)) finite = false;
+          });
+        }
+        check(`${e.id}: sliders at both ends keep the model in one piece`, finite);
+      });
+
+      // Regression: the real page draws sliders and part buttons, and picking a part twice unselects it
+      const frame = document.createElement('iframe');
+      frame.style = 'width: 1000px; height: 800px';
+      document.body.append(frame);
+      await guard('home', async () => {
+        frame.src = 'index.html';
+        await new Promise((resolve) => (frame.onload = resolve));
+        const doc = frame.contentDocument;
+        await waitFor(() => doc.querySelector('#entry-body a'));
+        check('home: Repairs title links home', doc.querySelector('aside h1 a')?.getAttribute('href') === '#');
+        check('home: lists every entry', doc.querySelectorAll('#entry-body a').length === entries.length);
+        check('home: hides the 3D viewer', getComputedStyle(doc.querySelector('.viewer')).display === 'none');
+      });
+      await guard('race', async () => {
+        frame.src = `index.html?race#${entries[0].id}`;
+        await new Promise((resolve) => (frame.onload = resolve));
+        frame.contentWindow.location.hash = ''; // leave before the entry's model finishes loading
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        check('race: going home while an entry loads stays home', frame.contentDocument.body.classList.contains('home'));
+      });
+      for (const e of entries) await guard(e.id, async () => {
+        const scene = await import(`./scenes/${e.scene}.js`);
+        frame.src = `index.html?${e.id}#${e.id}`; // query string forces a fresh load per entry
+        await new Promise((resolve) => (frame.onload = resolve));
+        const doc = frame.contentDocument;
+        await waitFor(() => doc.querySelector('#parts button'));
+        check(`${e.id}: page shows ${scene.sliders.length} slider(s)`, doc.querySelectorAll('#controls input').length === scene.sliders.length);
+        check(`${e.id}: page shows a button per part`, doc.querySelectorAll('#parts button').length === Object.keys(scene.parts).length);
+
+        const button = doc.querySelector('#parts button');
+        button?.click();
+        const picked = button?.classList.contains('selected');
+        button?.click();
+        check(`${e.id}: clicking a part twice unselects it`, picked && !button.classList.contains('selected'));
+      });
+
+      const fails = results.filter((r) => r.startsWith('FAIL')).length;
+      document.getElementById('out').textContent =
+        `${results.join('\n')}\n\n${fails ? 'FAILED' : 'PASSED'} ${results.length - fails}/${results.length}`;
+    </script>
+  </body>
+</html>
