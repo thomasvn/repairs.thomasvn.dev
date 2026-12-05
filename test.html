@@ -45,6 +45,7 @@
         check(`${e.id}: priced parts are replaced parts`, Object.keys(e.price ?? {}).every((p) => e.replaced.includes(p)));
         check(`${e.id}: no labor or shop on the public site`, !('shop' in e) && !e.cost.some(([item]) => /labor/i.test(item)));
         check(`${e.id}: one notes list, 1 to 10 bullets`, !('learned' in e) && e.notes.length >= 1 && e.notes.length <= 10);
+        check(`${e.id}: notes have no UI hints like "Drag Steer"`, !e.notes.some((n) => /\bdrag\b/i.test(n)));
 
         const built = scene.build();
         let finite = true;
