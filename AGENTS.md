@@ -10,7 +10,7 @@
 
 Add an object to the top of `entries` in `entries.js`. `replaced` lists scene part ids (shown orange), `price` labels a part's badge (e.g. `'$61.48 each'`), and `cost` lines sum to the total.
 
-`notes` is one list of at most 10 bullets: the job's details and why it matters — what the part does, why it's critical, why it needed repair, and what happens if it isn't repaired.
+`notes` is one list of at most 10 bullets, and fewer is better: the job's details and why it matters — what the part does, why it's critical, why it needed repair, and what happens if it isn't repaired. Each bullet makes one point and only describes: no instructions to the reader, like "change the filter", and no UI hints, like "Drag Steer" (part descriptions in the scene can say that).
 
 ## Scenes
 
