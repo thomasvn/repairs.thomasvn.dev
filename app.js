@@ -97,8 +97,7 @@ async function show(entry) {
   $('parts').onclick = (e) => e.target.dataset.part && select(e.target.dataset.part);
   $('entry-body').innerHTML = `
     <h2>Why</h2><p>${entry.why}</p>
-    <h2>What I learned</h2><ul>${entry.learned.map((l) => `<li>${l}</li>`).join('')}</ul>
-    <h2>Additional notes</h2><ul>${entry.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
+    <h2>Notes</h2><ul>${entry.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
     <h2>Parts cost</h2><table>
       ${entry.cost.map(([item, n]) => `<tr><td>${item}</td><td>${usd(n)}</td></tr>`).join('')}
       <tr><th>Total</th><th>${partsTotal(entry)}</th></tr></table>`;
