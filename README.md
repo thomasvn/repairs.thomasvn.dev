@@ -20,4 +20,4 @@ Runs `test.html` in headless Chrome. To watch it, open http://127.0.0.1:8000/tes
 
 ## Deploying
 
-Static site, no build step. Serve the repo root.
+Static site, no build step. Netlify serves the repo root at https://repairs.thomasvn.dev; see `AGENTS.md` for details.
