@@ -53,7 +53,7 @@ function select(part) {
   const price = entry.price?.[part] ? ` · ${entry.price[part]}` : '';
   $('part-info').innerHTML = p
     ? `<strong>${p.name}</strong>${entry.replaced.includes(part) ? `<span class="badge">replaced${price}</span>` : ''}<p>${p.job}</p>`
-    : 'Click a part to learn what it does. Click it again, or empty space, to see everything.';
+    : '<span class="muted">Click a part to learn what it does. Click it again, or empty space, to see everything.</span>';
 }
 
 // Click (not drag) on the canvas picks the part under the cursor; see-through shells are skipped
@@ -98,7 +98,7 @@ async function show(entry) {
   $('entry-body').innerHTML = `
     <h2>Why</h2><p>${entry.why}</p>
     <h2>Notes</h2><ul>${entry.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
-    <h2>Parts cost</h2><table>
+    <h2>Parts cost</h2><table class="cost">
       ${entry.cost.map(([item, n]) => `<tr><td>${item}</td><td>${usd(n)}</td></tr>`).join('')}
       <tr><th>Total</th><th>${partsTotal(entry)}</th></tr></table>`;
   select();
@@ -115,12 +115,18 @@ $('entries').innerHTML = cars
 function showHome() {
   document.body.classList.add('home');
   document.querySelectorAll('nav a').forEach((a) => a.classList.remove('active'));
-  $('entry-head').innerHTML = '<h1>All repairs</h1>';
-  $('entry-body').innerHTML = `<table>
-    <tr><th>Date</th><th>Car</th><th>Miles</th><th>Repair</th><th>Parts</th></tr>
-    ${entries
-      .map((e) => `<tr><td>${e.date}</td><td>${e.car}</td><td>${miles(e)}</td><td><a href="#${e.id}">${e.title}</a></td><td>${partsTotal(e)}</td></tr>`)
-      .join('')}</table>`;
+  const total = entries.flatMap((e) => e.cost).reduce((sum, [, n]) => sum + n, 0);
+  $('entry-head').innerHTML = `<h1>All repairs</h1><p class="muted">${entries.length} repairs · ${usd(total)} in parts</p>`;
+  // One table per car that has entries, under the car's name like the sidebar
+  $('entry-body').innerHTML = cars
+    .filter((car) => entries.some((e) => e.car === car))
+    .map((car) => `<h2>${car}</h2><table>
+      <tr><th>Date</th><th>Miles</th><th>Repair</th><th>Parts</th></tr>
+      ${entries
+        .filter((e) => e.car === car)
+        .map((e) => `<tr><td>${e.date}</td><td>${miles(e)}</td><td><a href="#${e.id}">${e.title}</a></td><td>${partsTotal(e)}</td></tr>`)
+        .join('')}</table>`)
+    .join('');
 }
 
 const route = () => {
