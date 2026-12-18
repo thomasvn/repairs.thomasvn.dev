@@ -315,10 +315,7 @@ th {
   .chips button {
     padding: 0.5rem 0.75rem;
   }
-}
-
-/* On phones the Repairs title links home, so the entry list doesn't push the entry down */
-@media (max-width: 800px) {
+  /* The Repairs title links home, so the entry list doesn't push the entry down */
   nav {
     display: none;
   }
