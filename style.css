@@ -160,6 +160,21 @@ main h1 {
   outline: 2px solid var(--ink);
 }
 
+.legend {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legend::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  background: var(--accent);
+}
+
 .badge {
   margin-left: 0.5rem;
   padding: 0.1rem 0.4rem;
