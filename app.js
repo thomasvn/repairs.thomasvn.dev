@@ -53,7 +53,7 @@ function select(part) {
   const price = entry.price?.[part] ? ` · ${entry.price[part]}` : '';
   $('part-info').innerHTML = p
     ? `<strong>${p.name}</strong>${entry.replaced.includes(part) ? `<span class="badge">replaced${price}</span>` : ''}<p>${p.job}</p>`
-    : 'Click a part to learn what it does. Click it again, or empty space, to see everything.';
+    : 'Click a part to see what it does. Click empty space to show every part.';
 }
 
 // Click (not drag) on the canvas picks the part under the cursor; see-through shells are skipped
@@ -89,7 +89,7 @@ async function show(entry) {
   resize();
 
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.hash === `#${entry.id}`));
-  $('entry-head').innerHTML = `<small>${entry.car} · ${entry.date} · ${miles(entry)} mi</small><h1>${entry.title}</h1><p class="muted">${mod.title}. Drag to orbit, scroll to zoom. Orange = replaced.</p>`;
+  $('entry-head').innerHTML = `<small>${entry.car} · ${entry.date} · ${miles(entry)} mi</small><h1>${entry.title}</h1><p class="muted">${mod.title}. Drag to rotate, scroll to zoom. Orange parts were replaced.</p>`;
   const ids = Object.keys(mod.parts).sort((a, b) => entry.replaced.includes(b) - entry.replaced.includes(a));
   $('parts').innerHTML = ids
     .map((id) => `<button data-part="${id}" class="${entry.replaced.includes(id) ? 'replaced' : ''}">${mod.parts[id].name}</button>`)
@@ -108,7 +108,7 @@ $('entries').innerHTML = cars
   .map((car) => {
     const list = entries.filter((e) => e.car === car);
     const links = list.map((e) => `<a href="#${e.id}">${e.title}<small>${e.date}</small></a>`).join('');
-    return `<h2>${car}</h2>${links || '<p class="muted">No entries yet.</p>'}`;
+    return `<h2>${car}</h2>${links || '<p class="muted">No repairs yet.</p>'}`;
   })
   .join('');
 
