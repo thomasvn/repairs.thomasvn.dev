@@ -93,6 +93,12 @@
         button?.click();
         check(`${e.id}: clicking a part twice unselects it`, picked && !button.classList.contains('selected'));
       });
+      await guard('phone', async () => {
+        frame.style.width = '390px'; // shrink the last entry to phone width
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const root = frame.contentDocument.documentElement;
+        check('phone: entry page does not scroll sideways', root.scrollWidth <= root.clientWidth);
+      });
 
       const fails = results.filter((r) => r.startsWith('FAIL')).length;
       document.getElementById('out').textContent =

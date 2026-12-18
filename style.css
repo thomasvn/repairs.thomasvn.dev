@@ -14,7 +14,7 @@
 
 body {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100dvh;
   background: #fff;
   color: var(--ink);
@@ -46,18 +46,64 @@ aside h1 a {
   display: none;
 }
 
-.home a {
-  color: inherit;
+.home nav {
+  display: none;
+}
+
+.home article h2 {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home table {
+  width: 100%;
+}
+
+.home td,
+.home th {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  border-top: none;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
 .home th {
-  border-top: none;
-  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: normal;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home td:first-child,
+.home td:nth-child(2) {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.home td:nth-child(2),
+.home th:nth-child(2) {
+  text-align: right;
 }
 
 .home td:last-child,
 .home th:last-child {
-  padding-left: 2rem;
+  padding-right: 0;
+  padding-left: 1rem;
+}
+
+.home a,
+nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home a:hover,
+nav a:hover {
+  text-decoration: underline;
 }
 
 .muted {
@@ -71,14 +117,19 @@ nav h2 {
   color: var(--muted);
 }
 
+nav {
+  font-size: 0.9rem;
+}
+
 nav a {
   display: block;
-  margin-top: 0.25rem;
-  padding: 0.4rem 0;
-  color: inherit;
+  margin-left: -0.75rem;
+  padding: 0.3rem 0 0.3rem 0.6rem;
+  border-left: 3px solid transparent;
 }
 
 nav a.active {
+  border-left-color: var(--accent);
   font-weight: 600;
 }
 
@@ -113,6 +164,11 @@ main h1 {
   cursor: grab;
 }
 
+#canvas canvas {
+  display: block;
+  max-width: 100%;
+}
+
 .controls {
   position: absolute;
   top: 0.75rem;
@@ -132,14 +188,18 @@ main h1 {
 .part-info {
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--line);
-  min-height: 5.5rem;
+}
+
+.part-info > .muted {
+  font-size: 0.85rem;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
 }
 
 .chips button {
@@ -157,7 +217,9 @@ main h1 {
 }
 
 .chips button.selected {
-  outline: 2px solid var(--ink);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .legend {
@@ -194,8 +256,13 @@ article ul {
   padding-left: 1.25rem;
 }
 
+article p,
+article ul {
+  max-width: 68ch;
+}
+
 article li {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
 }
 
 table {
@@ -220,16 +287,61 @@ th {
   border-top: 1px solid var(--line);
 }
 
+.cost {
+  width: 100%;
+  max-width: 28rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cost td {
+  border-bottom: 1px dotted var(--line);
+}
+
+.cost th {
+  border-top: 2px solid var(--ink);
+}
 
 @media (max-width: 800px) {
   body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   aside {
     border-right: none;
     border-bottom: 1px solid var(--line);
   }
   #canvas {
-    height: 360px;
+    height: min(55vw, 300px);
+  }
+  .chips button {
+    padding: 0.5rem 0.75rem;
+  }
+  /* The Repairs title links home, so the entry list doesn't push the entry down */
+  nav {
+    display: none;
+  }
+  .home {
+    align-content: start;
+  }
+  /* Each repair stacks: title on top, then date, miles and parts on one line */
+  .home tr:first-child {
+    display: none;
+  }
+  .home tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .home td {
+    padding: 0;
+    border: none;
+  }
+  .home td:nth-child(3) {
+    order: -1;
+    width: 100%;
+  }
+  .home td:last-child {
+    margin-left: auto;
   }
 }
